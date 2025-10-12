@@ -1,0 +1,27 @@
+{
+  "name": "jsonplaceholder.dev",
+  "version": "1.0.0",
+  "description": "A super fast fake REST API powered by Bun + Elysia.js - JSONPlaceholder implementation",
+  "module": "index.ts",
+  "type": "module",
+  "scripts": {
+    "start": "bun run index.ts",
+    "dev": "bun --watch index.ts",
+    "start:opt": "bun run index-optimized.ts",
+    "dev:opt": "bun --watch index-optimized.ts"
+  },
+  "keywords": ["api", "rest", "fake", "jsonplaceholder", "bun", "elysia", "testing", "mock"],
+  "author": "Your Name",
+  "license": "MIT",
+  "devDependencies": {
+    "bun-types": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^5.0.0"
+  },
+  "dependencies": {
+    "@elysiajs/cors": "^1.4.0",
+    "@sinclair/typebox": "^0.34.41",
+    "elysia": "^1.4.9"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "jsonplaceholder-docs",
+  "version": "1.0.0",
+  "description": "Documentation for JSONPlaceholder API",
+  "type": "module",
+  "scripts": {
+    "dev": "vitepress dev",
+    "build": "vitepress build",
+    "preview": "vitepress preview"
+  },
+  "devDependencies": {
+    "vitepress": "^1.0.0"
+  }
+}

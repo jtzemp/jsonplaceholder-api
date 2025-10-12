@@ -1,0 +1,1290 @@
+openapi: 3.0.3
+info:
+  title: JSONPlaceholder
+  description: A super fast fake REST API powered by Bun + Elysia.js - JSONPlaceholder implementation
+  version: 2.0.0
+  contact:
+    name: JSONPlaceholder API
+    url: https://jsonplaceholder.dev
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: http://localhost:3000
+    description: Local development server
+  - url: https://jsonplaceholder.dev
+    description: Production server
+
+tags:
+  - name: Root
+    description: API information and health
+  - name: Users
+    description: User management operations
+  - name: Posts
+    description: Post management operations
+  - name: Comments
+    description: Comment management operations
+  - name: Albums
+    description: Album management operations
+  - name: Photos
+    description: Photo management operations
+  - name: Todos
+    description: Todo management operations
+
+paths:
+  /:
+    get:
+      tags: [Root]
+      summary: Get API information
+      description: Returns basic information about the API, available resources, and example endpoints
+      responses:
+        '200':
+          description: API information
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiInfo'
+
+  /users:
+    get:
+      tags: [Users]
+      summary: Get all users
+      description: Retrieve a list of all users
+      responses:
+        '200':
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+    post:
+      tags: [Users]
+      summary: Create a new user
+      description: Create a new user with the provided data
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserInput'
+      responses:
+        '201':
+          description: User created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+
+  /users/{id}:
+    get:
+      tags: [Users]
+      summary: Get user by ID
+      description: Retrieve a specific user by their ID
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      responses:
+        '200':
+          description: User details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Users]
+      summary: Update user (full replace)
+      description: Update a user by replacing all fields
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserInput'
+      responses:
+        '200':
+          description: User updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [Users]
+      summary: Update user (partial)
+      description: Update specific fields of a user
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserInput'
+      responses:
+        '200':
+          description: User updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Users]
+      summary: Delete user
+      description: Delete a user by ID
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      responses:
+        '200':
+          description: User deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /users/{id}/posts:
+    get:
+      tags: [Users]
+      summary: Get posts by user
+      description: Retrieve all posts created by a specific user
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      responses:
+        '200':
+          description: List of posts by the user
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Post'
+
+  /users/{id}/albums:
+    get:
+      tags: [Users]
+      summary: Get albums by user
+      description: Retrieve all albums created by a specific user
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      responses:
+        '200':
+          description: List of albums by the user
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Album'
+
+  /users/{id}/todos:
+    get:
+      tags: [Users]
+      summary: Get todos by user
+      description: Retrieve all todos assigned to a specific user
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      responses:
+        '200':
+          description: List of todos by the user
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Todo'
+
+  /posts:
+    get:
+      tags: [Posts]
+      summary: Get all posts
+      description: Retrieve a list of all posts, optionally filtered by user
+      parameters:
+        - name: userId
+          in: query
+          description: Filter posts by user ID
+          required: false
+          schema:
+            type: integer
+            example: 1
+      responses:
+        '200':
+          description: List of posts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Post'
+    post:
+      tags: [Posts]
+      summary: Create a new post
+      description: Create a new post with the provided data
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostInput'
+      responses:
+        '201':
+          description: Post created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+
+  /posts/{id}:
+    get:
+      tags: [Posts]
+      summary: Get post by ID
+      description: Retrieve a specific post by its ID
+      parameters:
+        - $ref: '#/components/parameters/PostId'
+      responses:
+        '200':
+          description: Post details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Posts]
+      summary: Update post (full replace)
+      description: Update a post by replacing all fields
+      parameters:
+        - $ref: '#/components/parameters/PostId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostInput'
+      responses:
+        '200':
+          description: Post updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [Posts]
+      summary: Update post (partial)
+      description: Update specific fields of a post
+      parameters:
+        - $ref: '#/components/parameters/PostId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostInput'
+      responses:
+        '200':
+          description: Post updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Posts]
+      summary: Delete post
+      description: Delete a post by ID
+      parameters:
+        - $ref: '#/components/parameters/PostId'
+      responses:
+        '200':
+          description: Post deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /posts/{id}/comments:
+    get:
+      tags: [Posts]
+      summary: Get comments for post
+      description: Retrieve all comments for a specific post
+      parameters:
+        - $ref: '#/components/parameters/PostId'
+      responses:
+        '200':
+          description: List of comments for the post
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Comment'
+
+  /comments:
+    get:
+      tags: [Comments]
+      summary: Get all comments
+      description: Retrieve a list of all comments, optionally filtered by post
+      parameters:
+        - name: postId
+          in: query
+          description: Filter comments by post ID
+          required: false
+          schema:
+            type: integer
+            example: 1
+      responses:
+        '200':
+          description: List of comments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Comment'
+    post:
+      tags: [Comments]
+      summary: Create a new comment
+      description: Create a new comment with the provided data
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentInput'
+      responses:
+        '201':
+          description: Comment created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+
+  /comments/{id}:
+    get:
+      tags: [Comments]
+      summary: Get comment by ID
+      description: Retrieve a specific comment by its ID
+      parameters:
+        - $ref: '#/components/parameters/CommentId'
+      responses:
+        '200':
+          description: Comment details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Comments]
+      summary: Update comment (full replace)
+      description: Update a comment by replacing all fields
+      parameters:
+        - $ref: '#/components/parameters/CommentId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentInput'
+      responses:
+        '200':
+          description: Comment updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [Comments]
+      summary: Update comment (partial)
+      description: Update specific fields of a comment
+      parameters:
+        - $ref: '#/components/parameters/CommentId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentInput'
+      responses:
+        '200':
+          description: Comment updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Comments]
+      summary: Delete comment
+      description: Delete a comment by ID
+      parameters:
+        - $ref: '#/components/parameters/CommentId'
+      responses:
+        '200':
+          description: Comment deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /albums:
+    get:
+      tags: [Albums]
+      summary: Get all albums
+      description: Retrieve a list of all albums, optionally filtered by user
+      parameters:
+        - name: userId
+          in: query
+          description: Filter albums by user ID
+          required: false
+          schema:
+            type: integer
+            example: 1
+      responses:
+        '200':
+          description: List of albums
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Album'
+    post:
+      tags: [Albums]
+      summary: Create a new album
+      description: Create a new album with the provided data
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AlbumInput'
+      responses:
+        '201':
+          description: Album created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Album'
+
+  /albums/{id}:
+    get:
+      tags: [Albums]
+      summary: Get album by ID
+      description: Retrieve a specific album by its ID
+      parameters:
+        - $ref: '#/components/parameters/AlbumId'
+      responses:
+        '200':
+          description: Album details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Album'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Albums]
+      summary: Update album (full replace)
+      description: Update an album by replacing all fields
+      parameters:
+        - $ref: '#/components/parameters/AlbumId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AlbumInput'
+      responses:
+        '200':
+          description: Album updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Album'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [Albums]
+      summary: Update album (partial)
+      description: Update specific fields of an album
+      parameters:
+        - $ref: '#/components/parameters/AlbumId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AlbumInput'
+      responses:
+        '200':
+          description: Album updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Album'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Albums]
+      summary: Delete album
+      description: Delete an album by ID
+      parameters:
+        - $ref: '#/components/parameters/AlbumId'
+      responses:
+        '200':
+          description: Album deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /albums/{id}/photos:
+    get:
+      tags: [Albums]
+      summary: Get photos for album
+      description: Retrieve all photos in a specific album
+      parameters:
+        - $ref: '#/components/parameters/AlbumId'
+      responses:
+        '200':
+          description: List of photos in the album
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Photo'
+
+  /photos:
+    get:
+      tags: [Photos]
+      summary: Get all photos
+      description: Retrieve a list of all photos, optionally filtered by album
+      parameters:
+        - name: albumId
+          in: query
+          description: Filter photos by album ID
+          required: false
+          schema:
+            type: integer
+            example: 1
+      responses:
+        '200':
+          description: List of photos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Photo'
+    post:
+      tags: [Photos]
+      summary: Create a new photo
+      description: Create a new photo with the provided data
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PhotoInput'
+      responses:
+        '201':
+          description: Photo created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Photo'
+
+  /photos/{id}:
+    get:
+      tags: [Photos]
+      summary: Get photo by ID
+      description: Retrieve a specific photo by its ID
+      parameters:
+        - $ref: '#/components/parameters/PhotoId'
+      responses:
+        '200':
+          description: Photo details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Photo'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Photos]
+      summary: Update photo (full replace)
+      description: Update a photo by replacing all fields
+      parameters:
+        - $ref: '#/components/parameters/PhotoId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PhotoInput'
+      responses:
+        '200':
+          description: Photo updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Photo'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [Photos]
+      summary: Update photo (partial)
+      description: Update specific fields of a photo
+      parameters:
+        - $ref: '#/components/parameters/PhotoId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PhotoInput'
+      responses:
+        '200':
+          description: Photo updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Photo'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Photos]
+      summary: Delete photo
+      description: Delete a photo by ID
+      parameters:
+        - $ref: '#/components/parameters/PhotoId'
+      responses:
+        '200':
+          description: Photo deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /todos:
+    get:
+      tags: [Todos]
+      summary: Get all todos
+      description: Retrieve a list of all todos, optionally filtered by user
+      parameters:
+        - name: userId
+          in: query
+          description: Filter todos by user ID
+          required: false
+          schema:
+            type: integer
+            example: 1
+      responses:
+        '200':
+          description: List of todos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Todo'
+    post:
+      tags: [Todos]
+      summary: Create a new todo
+      description: Create a new todo with the provided data
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TodoInput'
+      responses:
+        '201':
+          description: Todo created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Todo'
+
+  /todos/{id}:
+    get:
+      tags: [Todos]
+      summary: Get todo by ID
+      description: Retrieve a specific todo by its ID
+      parameters:
+        - $ref: '#/components/parameters/TodoId'
+      responses:
+        '200':
+          description: Todo details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Todo'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Todos]
+      summary: Update todo (full replace)
+      description: Update a todo by replacing all fields
+      parameters:
+        - $ref: '#/components/parameters/TodoId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TodoInput'
+      responses:
+        '200':
+          description: Todo updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Todo'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [Todos]
+      summary: Update todo (partial)
+      description: Update specific fields of a todo
+      parameters:
+        - $ref: '#/components/parameters/TodoId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TodoInput'
+      responses:
+        '200':
+          description: Todo updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Todo'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Todos]
+      summary: Delete todo
+      description: Delete a todo by ID
+      parameters:
+        - $ref: '#/components/parameters/TodoId'
+      responses:
+        '200':
+          description: Todo deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+components:
+  parameters:
+    UserId:
+      name: id
+      in: path
+      required: true
+      description: User ID
+      schema:
+        type: integer
+        minimum: 1
+        example: 1
+
+    PostId:
+      name: id
+      in: path
+      required: true
+      description: Post ID
+      schema:
+        type: integer
+        minimum: 1
+        example: 1
+
+    CommentId:
+      name: id
+      in: path
+      required: true
+      description: Comment ID
+      schema:
+        type: integer
+        minimum: 1
+        example: 1
+
+    AlbumId:
+      name: id
+      in: path
+      required: true
+      description: Album ID
+      schema:
+        type: integer
+        minimum: 1
+        example: 1
+
+    PhotoId:
+      name: id
+      in: path
+      required: true
+      description: Photo ID
+      schema:
+        type: integer
+        minimum: 1
+        example: 1
+
+    TodoId:
+      name: id
+      in: path
+      required: true
+      description: Todo ID
+      schema:
+        type: integer
+        minimum: 1
+        example: 1
+
+  responses:
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+  schemas:
+    ApiInfo:
+      type: object
+      properties:
+        message:
+          type: string
+          example: "🚀 JSONPlaceholder - Powered by Bun + Elysia.js"
+        version:
+          type: string
+          example: "2.0.0"
+        resources:
+          type: object
+          properties:
+            posts:
+              type: string
+              example: "100 posts"
+            comments:
+              type: string
+              example: "500 comments"
+            albums:
+              type: string
+              example: "100 albums"
+            photos:
+              type: string
+              example: "5000 photos"
+            todos:
+              type: string
+              example: "200 todos"
+            users:
+              type: string
+              example: "10 users"
+        endpoints:
+          type: object
+          properties:
+            users:
+              type: string
+              example: "/users"
+            posts:
+              type: string
+              example: "/posts"
+            comments:
+              type: string
+              example: "/comments"
+            albums:
+              type: string
+              example: "/albums"
+            photos:
+              type: string
+              example: "/photos"
+            todos:
+              type: string
+              example: "/todos"
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: "Leanne Graham"
+        username:
+          type: string
+          example: "Bret"
+        email:
+          type: string
+          format: email
+          example: "bret@romaguera-crona.com"
+        address:
+          $ref: '#/components/schemas/Address'
+        phone:
+          type: string
+          example: "1-770-736-8031"
+        website:
+          type: string
+          example: "bret.org"
+        company:
+          $ref: '#/components/schemas/Company'
+      required:
+        - id
+        - name
+        - username
+        - email
+
+    UserInput:
+      type: object
+      properties:
+        name:
+          type: string
+          example: "John Doe"
+        username:
+          type: string
+          example: "johndoe"
+        email:
+          type: string
+          format: email
+          example: "john@example.com"
+        address:
+          $ref: '#/components/schemas/AddressInput'
+        phone:
+          type: string
+          example: "1-555-123-4567"
+        website:
+          type: string
+          example: "johndoe.com"
+        company:
+          $ref: '#/components/schemas/CompanyInput'
+      required:
+        - name
+        - username
+        - email
+
+    Address:
+      type: object
+      properties:
+        street:
+          type: string
+          example: "Kulas Light"
+        suite:
+          type: string
+          example: "Apt. 556"
+        city:
+          type: string
+          example: "Gwenborough"
+        zipcode:
+          type: string
+          example: "92998-3874"
+        geo:
+          $ref: '#/components/schemas/Geo'
+
+    AddressInput:
+      type: object
+      properties:
+        street:
+          type: string
+          example: "123 Main St"
+        suite:
+          type: string
+          example: "Suite 100"
+        city:
+          type: string
+          example: "New York"
+        zipcode:
+          type: string
+          example: "10001"
+        geo:
+          $ref: '#/components/schemas/GeoInput'
+
+    Geo:
+      type: object
+      properties:
+        lat:
+          type: string
+          example: "-37.3159"
+        lng:
+          type: string
+          example: "81.1496"
+
+    GeoInput:
+      type: object
+      properties:
+        lat:
+          type: string
+          example: "40.7128"
+        lng:
+          type: string
+          example: "-74.0060"
+
+    Company:
+      type: object
+      properties:
+        name:
+          type: string
+          example: "Romaguera-Crona"
+        catchPhrase:
+          type: string
+          example: "Multi-layered client-server neural-net"
+        bs:
+          type: string
+          example: "harness real-time e-markets"
+
+    CompanyInput:
+      type: object
+      properties:
+        name:
+          type: string
+          example: "Acme Corp"
+        catchPhrase:
+          type: string
+          example: "Innovative solutions for tomorrow"
+        bs:
+          type: string
+          example: "synergize cutting-edge technologies"
+
+    Post:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        userId:
+          type: integer
+          example: 1
+        title:
+          type: string
+          example: "sunt aut facere repellat provident occaecati excepturi optio reprehenderit"
+        body:
+          type: string
+          example: "quia et suscipit\nsuscipit recusandae consequuntur expedita et cum\nreprehenderit molestiae ut ut quas totam\nnostrum rerum est autem sunt rem eveniet architecto"
+      required:
+        - id
+        - userId
+        - title
+        - body
+
+    PostInput:
+      type: object
+      properties:
+        userId:
+          type: integer
+          example: 1
+        title:
+          type: string
+          example: "My New Post"
+        body:
+          type: string
+          example: "This is the content of my new post"
+      required:
+        - userId
+        - title
+        - body
+
+    Comment:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        postId:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: "id labore ex et quam laborum"
+        email:
+          type: string
+          format: email
+          example: "Eliseo@gardner.biz"
+        body:
+          type: string
+          example: "laudantium enim quasi est quidem magnam voluptate ipsam eos\ntempora quo necessitatibus\ndolor quam autem quasi\nreiciendis et nam sapiente accusantium"
+      required:
+        - id
+        - postId
+        - name
+        - email
+        - body
+
+    CommentInput:
+      type: object
+      properties:
+        postId:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: "Great post!"
+        email:
+          type: string
+          format: email
+          example: "commenter@example.com"
+        body:
+          type: string
+          example: "This is a great post, thanks for sharing!"
+      required:
+        - postId
+        - name
+        - email
+        - body
+
+    Album:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        userId:
+          type: integer
+          example: 1
+        title:
+          type: string
+          example: "quidem molestiae enim"
+      required:
+        - id
+        - userId
+        - title
+
+    AlbumInput:
+      type: object
+      properties:
+        userId:
+          type: integer
+          example: 1
+        title:
+          type: string
+          example: "My Photo Album"
+      required:
+        - userId
+        - title
+
+    Photo:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        albumId:
+          type: integer
+          example: 1
+        title:
+          type: string
+          example: "accusamus beatae ad facilis cum similique qui sunt"
+        url:
+          type: string
+          format: uri
+          example: "https://via.placeholder.com/600/92c952"
+        thumbnailUrl:
+          type: string
+          format: uri
+          example: "https://via.placeholder.com/150/92c952"
+      required:
+        - id
+        - albumId
+        - title
+        - url
+        - thumbnailUrl
+
+    PhotoInput:
+      type: object
+      properties:
+        albumId:
+          type: integer
+          example: 1
+        title:
+          type: string
+          example: "Beautiful sunset photo"
+        url:
+          type: string
+          format: uri
+          example: "https://via.placeholder.com/600/sunset"
+        thumbnailUrl:
+          type: string
+          format: uri
+          example: "https://via.placeholder.com/150/sunset"
+      required:
+        - albumId
+        - title
+        - url
+        - thumbnailUrl
+
+    Todo:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        userId:
+          type: integer
+          example: 1
+        title:
+          type: string
+          example: "delectus aut autem"
+        completed:
+          type: boolean
+          example: false
+      required:
+        - id
+        - userId
+        - title
+        - completed
+
+    TodoInput:
+      type: object
+      properties:
+        userId:
+          type: integer
+          example: 1
+        title:
+          type: string
+          example: "Learn Bun.js"
+        completed:
+          type: boolean
+          example: false
+      required:
+        - userId
+        - title
+        - completed
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "Resource not found"
+        status:
+          type: string
+          example: "error"
+      required:
+        - error
+        - status
